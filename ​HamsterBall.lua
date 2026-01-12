@@ -5,9 +5,11 @@ local root = char:WaitForChild("HumanoidRootPart")
 local hum = char:WaitForChild("Humanoid")
 
 -- 1. LIMPIEZA DE ESFERAS ANTERIORES
-if char:FindFirstChild("EsferaHamster") then char.EsferaHamster:Destroy() end
+if char:FindFirstChild("EsferaHamster") then 
+    char.EsferaHamster:Destroy() 
+end -- Aquí estaba el error en tu imagen, faltaba el 'end'
 
--- 2. CREACIÓN DE LA ESFERA (Tamaño pequeño 6x6x6)
+-- 2. CREACIÓN DE LA ESFERA
 local esfera = Instance.new("Part")
 esfera.Name = "EsferaHamster"
 esfera.Shape = Enum.PartType.Ball
@@ -18,7 +20,7 @@ esfera.CanCollide = true
 esfera.Parent = char
 esfera.CFrame = root.CFrame
 
--- 3. EVITAR QUE SALGAS VOLANDO (No colisión con tu cuerpo)
+-- 3. EVITAR QUE SALGAS VOLANDO
 for _, v in pairs(char:GetDescendants()) do
     if v:IsA("BasePart") then
         local nc = Instance.new("NoCollisionConstraint", esfera)
@@ -27,24 +29,23 @@ for _, v in pairs(char:GetDescendants()) do
     end
 end
 
--- 4. UNIÓN AL CENTRO (Mantiene al perro adentro)
+-- 4. UNIÓN AL CENTRO
 local weld = Instance.new("Weld", esfera)
 weld.Part0 = esfera
 weld.Part1 = root
 weld.C0 = CFrame.new(0, 0, 0)
 
--- 5. MOVIMIENTO FÍSICO (Para que ruede de verdad)
+-- 5. MOVIMIENTO FÍSICO
 local bv = Instance.new("BodyVelocity", esfera)
 bv.MaxForce = Vector3.new(0, 0, 0)
 bv.Velocity = Vector3.new(0, 0, 0)
 
-hum.PlatformStand = true -- Pose fija del perro
+hum.PlatformStand = true
 
--- Bucle para detectar cuando caminas
 game:GetService("RunService").RenderStepped:Connect(function()
     if hum.MoveDirection.Magnitude > 0 then
         bv.MaxForce = Vector3.new(30000, 0, 30000) 
-        bv.Velocity = hum.MoveDirection * 25 -- Velocidad
+        bv.Velocity = hum.MoveDirection * 25
     else
         bv.MaxForce = Vector3.new(0, 0, 0)
     end
@@ -57,5 +58,3 @@ UIS.InputBegan:Connect(function(input, gpe)
         esfera.Velocity = esfera.Velocity + Vector3.new(0, 45, 0)
     end
 end)
-
-print("Esfera de Hamster para Perros lista.")
